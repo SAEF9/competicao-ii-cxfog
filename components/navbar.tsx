@@ -2,7 +2,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import Image from "next/image"
 import SearchBar from "./search-bar"
-import { MapPin } from "lucide-react"
+import { MapPin, History } from "lucide-react"
 
 export default function Navbar() {
   return (
@@ -56,6 +56,12 @@ export default function Navbar() {
           <Link href="/edital">
             <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white font-semibold flex items-center gap-1">
               Edital
+            </Button>
+          </Link>
+          <Link href="/historico">
+            <Button size="sm" className="bg-orange-600 hover:bg-orange-700 text-white font-semibold flex items-center gap-1">
+              <History className="h-4 w-4" />
+              Historico
             </Button>
           </Link>
           <Link href="/checkin">

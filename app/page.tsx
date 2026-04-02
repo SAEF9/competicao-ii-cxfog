@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import Link from "next/link"
-import { Rocket, Users, List, Award, BarChart } from "lucide-react"
+import { Rocket, Users, List, Award, BarChart, History } from "lucide-react"
 import Image from "next/image"
 
 export default function Home() {
@@ -104,6 +104,21 @@ export default function Home() {
           <CardContent>
             <Link href="/ranking/categorias">
               <Button className="w-full bg-sesi-blue hover:bg-sesi-lightBlue">Ver Ranking por Categoria</Button>
+            </Link>
+          </CardContent>
+        </Card>
+
+        <Card className="border-t-4 border-t-orange-500">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-orange-600">
+              <History className="h-5 w-5" />
+              Historico de Competicoes
+            </CardTitle>
+            <CardDescription>Arquivo das competicoes anteriores e gerenciamento de dados</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link href="/historico">
+              <Button className="w-full bg-orange-600 hover:bg-orange-700">Ver Historico</Button>
             </Link>
           </CardContent>
         </Card>
