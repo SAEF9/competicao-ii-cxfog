@@ -1,7 +1,12 @@
+"use client"
+
 import Link from "next/link"
 import { Rocket, MapPin, Phone, Mail } from "lucide-react"
+import { useState } from "react"
 
 export default function Footer() {
+  const [mapLoaded, setMapLoaded] = useState(false)
+
   return (
     <footer className="bg-sesi-blue text-white py-8 mt-10">
       <div className="container mx-auto">
@@ -94,6 +99,7 @@ export default function Footer() {
                 referrerPolicy="no-referrer-when-downgrade"
                 title="Localização do Evento - Parque da Cidade, Caxias - MA"
                 className="w-full"
+                onLoad={() => setMapLoaded(true)}
               />
             </div>
             <div className="mt-2 text-xs text-gray-200">
