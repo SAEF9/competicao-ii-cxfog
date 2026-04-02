@@ -10,7 +10,7 @@ const inter = Inter({ subsets: ["latin"] })
 export const metadata = {
   title: "CXFOG - Caxias Foguetes | Sistema de Competição",
   description: "Sistema de gerenciamento para competições de lançamento de foguetes CXFOG",
-    generator: 'v0.dev'
+    generator: 'v0.app'
 }
 
 export default function RootLayout({

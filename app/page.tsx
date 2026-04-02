@@ -8,8 +8,8 @@ export default function Home() {
   return (
     <div className="container mx-auto py-10">
       <header className="mb-10 text-center">
-        <div className="flex justify-center mb-4">
-          <Image src="/images/logo-new.png" alt="CXFOG Caxias Foguetes" width={300} height={100} className="h-auto" />
+        <div className="flex justify-center mb-6">
+          <Image src="/images/logo-new.png" alt="CXFOG Caxias Foguetes" width={450} height={150} className="h-auto" />
         </div>
         <p className="text-xl text-muted-foreground">
           Sistema de gerenciamento para competições de lançamento de foguetes
