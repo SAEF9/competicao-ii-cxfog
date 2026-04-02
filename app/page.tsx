@@ -16,6 +16,22 @@ export default function Home() {
         </p>
       </header>
 
+      <div className="mb-10">
+        <Link href="/edital">
+          <div className="relative overflow-hidden rounded-lg shadow-lg hover:shadow-2xl transition-shadow cursor-pointer">
+            <Image
+              src="/images/edital-3-cxfog.jpg"
+              alt="Edital 3ª CXFOG - Caxias Foguetes 2026"
+              width={1200}
+              height={600}
+              className="w-full h-auto object-cover"
+              priority
+            />
+            <div className="absolute inset-0 bg-black/20 hover:bg-black/10 transition-colors"></div>
+          </div>
+        </Link>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <Card className="border-t-4 border-t-sesi-blue">
           <CardHeader>

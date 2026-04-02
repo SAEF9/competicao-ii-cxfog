@@ -53,6 +53,11 @@ export default function Navbar() {
               Local
             </Button>
           </Link>
+          <Link href="/edital">
+            <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white font-semibold flex items-center gap-1">
+              Edital
+            </Button>
+          </Link>
           <Link href="/checkin">
             <Button size="sm" className="bg-white text-sesi-blue hover:bg-blue-50 font-semibold flex items-center gap-1">
               <MapPin className="h-4 w-4" />
