@@ -27,7 +27,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { History, Trophy, Users, Rocket, Archive, Trash2, Eye, Plus } from "lucide-react"
+import { History, Trophy, Users, Rocket, Archive, Trash2, Eye, Plus, Shield } from "lucide-react"
 import Link from "next/link"
 import {
   getCompetitionHistory,
@@ -37,6 +37,7 @@ import {
   getTeams,
   type CompetitionHistory,
 } from "@/lib/db"
+import { useAuth } from "@/contexts/auth-context"
 
 export default function HistoricoPage() {
   const [history, setHistory] = useState<CompetitionHistory[]>([])
@@ -45,6 +46,7 @@ export default function HistoricoPage() {
   const [archiveYear, setArchiveYear] = useState(new Date().getFullYear() - 1)
   const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false)
   const [selectedCompetition, setSelectedCompetition] = useState<CompetitionHistory | null>(null)
+  const { isAdmin } = useAuth()
 
   useEffect(() => {
     setHistory(getCompetitionHistory())
@@ -92,66 +94,68 @@ export default function HistoricoPage() {
           </p>
         </div>
 
-        <Dialog open={isArchiveDialogOpen} onOpenChange={setIsArchiveDialogOpen}>
-          <DialogTrigger asChild>
-            <Button
-              className="bg-orange-600 hover:bg-orange-700 text-white"
-              disabled={currentTeamsCount === 0}
-            >
-              <Archive className="h-4 w-4 mr-2" />
-              Arquivar e Iniciar Nova Competicao
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Arquivar Competicao Atual</DialogTitle>
-              <DialogDescription>
-                Os dados atuais serao salvos no historico e os campos serao limpos para a nova competicao.
-                Esta acao nao pode ser desfeita.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 py-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Nome da Competicao</Label>
-                <Input
-                  id="name"
-                  placeholder="Ex: 2a CXFOG - Caxias Foguetes"
-                  value={archiveName}
-                  onChange={(e) => setArchiveName(e.target.value)}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="year">Ano da Competicao</Label>
-                <Input
-                  id="year"
-                  type="number"
-                  min={2020}
-                  max={2030}
-                  value={archiveYear}
-                  onChange={(e) => setArchiveYear(parseInt(e.target.value))}
-                />
-              </div>
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                <p className="text-sm text-amber-800">
-                  <strong>Atencao:</strong> {currentTeamsCount} equipe(s) e todos os lancamentos serao arquivados.
-                  Apos o arquivamento, o sistema estara pronto para a 3a CXFOG 2026.
-                </p>
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setIsArchiveDialogOpen(false)}>
-                Cancelar
-              </Button>
+        {isAdmin && (
+          <Dialog open={isArchiveDialogOpen} onOpenChange={setIsArchiveDialogOpen}>
+            <DialogTrigger asChild>
               <Button
-                onClick={handleArchive}
-                className="bg-orange-600 hover:bg-orange-700"
-                disabled={!archiveName.trim()}
+                className="bg-orange-600 hover:bg-orange-700 text-white"
+                disabled={currentTeamsCount === 0}
               >
-                Arquivar e Limpar
+                <Archive className="h-4 w-4 mr-2" />
+                Arquivar e Iniciar Nova Competicao
               </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Arquivar Competicao Atual</DialogTitle>
+                <DialogDescription>
+                  Os dados atuais serao salvos no historico e os campos serao limpos para a nova competicao.
+                  Esta acao nao pode ser desfeita.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <Label htmlFor="name">Nome da Competicao</Label>
+                  <Input
+                    id="name"
+                    placeholder="Ex: 2a CXFOG - Caxias Foguetes"
+                    value={archiveName}
+                    onChange={(e) => setArchiveName(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="year">Ano da Competicao</Label>
+                  <Input
+                    id="year"
+                    type="number"
+                    min={2020}
+                    max={2030}
+                    value={archiveYear}
+                    onChange={(e) => setArchiveYear(parseInt(e.target.value))}
+                  />
+                </div>
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                  <p className="text-sm text-amber-800">
+                    <strong>Atencao:</strong> {currentTeamsCount} equipe(s) e todos os lancamentos serao arquivados.
+                    Apos o arquivamento, o sistema estara pronto para a 3a CXFOG 2026.
+                  </p>
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsArchiveDialogOpen(false)}>
+                  Cancelar
+                </Button>
+                <Button
+                  onClick={handleArchive}
+                  className="bg-orange-600 hover:bg-orange-700"
+                  disabled={!archiveName.trim()}
+                >
+                  Arquivar e Limpar
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
 
       {/* Status Atual */}
@@ -182,7 +186,7 @@ export default function HistoricoPage() {
         </CardContent>
       </Card>
 
-      {/* Lista de Competições Arquivadas */}
+      {/* Lista de Competicoes Arquivadas */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -319,31 +323,33 @@ export default function HistoricoPage() {
                           </DialogContent>
                         </Dialog>
 
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button variant="destructive" size="sm">
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Excluir do Historico?</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                Esta acao ira remover permanentemente os dados de &quot;{competition.name}&quot; do historico.
-                                Esta acao nao pode ser desfeita.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                              <AlertDialogAction
-                                onClick={() => handleDeleteHistory(competition.id)}
-                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                              >
-                                Excluir
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
+                        {isAdmin && (
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button variant="destructive" size="sm">
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Excluir do Historico?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  Esta acao ira remover permanentemente os dados de &quot;{competition.name}&quot; do historico.
+                                  Esta acao nao pode ser desfeita.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                <AlertDialogAction
+                                  onClick={() => handleDeleteHistory(competition.id)}
+                                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                >
+                                  Excluir
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        )}
                       </div>
                     </div>
                   </CardContent>
@@ -354,14 +360,28 @@ export default function HistoricoPage() {
         </CardContent>
       </Card>
 
-      {/* Ações Rápidas */}
+      {/* Acoes Rapidas */}
       <div className="mt-8 flex justify-center gap-4">
-        <Link href="/equipes/novo">
-          <Button className="bg-sesi-blue hover:bg-sesi-lightBlue">
-            <Plus className="h-4 w-4 mr-2" />
-            Cadastrar Nova Equipe
-          </Button>
-        </Link>
+        {isAdmin ? (
+          <Link href="/equipes/novo">
+            <Button className="bg-sesi-blue hover:bg-sesi-lightBlue">
+              <Plus className="h-4 w-4 mr-2" />
+              Cadastrar Nova Equipe
+            </Button>
+          </Link>
+        ) : (
+          <div className="p-4 bg-gray-50 rounded-lg text-center">
+            <p className="text-sm text-gray-600 flex items-center justify-center gap-2">
+              <Shield className="h-4 w-4" />
+              Faca login como administrador para gerenciar competicoes.
+            </p>
+            <Link href="/admin/login">
+              <Button variant="outline" size="sm" className="mt-2">
+                Fazer Login
+              </Button>
+            </Link>
+          </div>
+        )}
         <Link href="/">
           <Button variant="outline">
             Voltar ao Inicio

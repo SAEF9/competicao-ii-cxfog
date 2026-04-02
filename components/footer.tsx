@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { Rocket, MapPin, Phone, Mail } from "lucide-react"
+import { Rocket, MapPin, Phone, Mail, Instagram } from "lucide-react"
 import { useState } from "react"
 
 export default function Footer() {
@@ -24,14 +24,19 @@ export default function Footer() {
                 <MapPin className="h-4 w-4" />
                 <span>Parque da Cidade, Caxias - MA</span>
               </div>
-              <div className="flex items-center gap-2">
+              <a href="tel:+5599991945980" className="flex items-center gap-2 hover:text-white transition-colors">
                 <Phone className="h-4 w-4" />
-                <span>(99) 9999-9999</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Mail className="h-4 w-4" />
-                <span>contato@cxfog.com.br</span>
-              </div>
+                <span>(99) 99194-5980</span>
+              </a>
+              <a 
+                href="https://instagram.com/cxfog.oficial" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:text-white transition-colors"
+              >
+                <Instagram className="h-4 w-4" />
+                <span>@cxfog.oficial</span>
+              </a>
             </div>
           </div>
 
