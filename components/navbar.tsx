@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import Image from "next/image"
 import SearchBar from "./search-bar"
+import { MapPin } from "lucide-react"
 
 export default function Navbar() {
   return (
@@ -50,6 +51,12 @@ export default function Navbar() {
           <Link href="/localizacao">
             <Button variant="ghost" size="sm" className="text-white hover:bg-sesi-lightBlue hover:text-white">
               Local
+            </Button>
+          </Link>
+          <Link href="/checkin">
+            <Button size="sm" className="bg-white text-sesi-blue hover:bg-blue-50 font-semibold flex items-center gap-1">
+              <MapPin className="h-4 w-4" />
+              Check-in
             </Button>
           </Link>
         </nav>
