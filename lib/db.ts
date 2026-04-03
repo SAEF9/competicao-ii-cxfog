@@ -34,6 +34,20 @@ export interface Launch {
 const TEAMS_KEY = "rocket-competition-teams"
 const CATEGORIES_KEY = "rocket-competition-categories"
 const LAUNCHES_KEY = "rocket-competition-launches"
+const COMPETITION_HISTORY_KEY = "rocket-competition-history"
+
+// Interface para histórico de competição
+export interface CompetitionHistory {
+  id: string
+  name: string
+  year: number
+  date: string
+  archivedAt: number
+  teams: Team[]
+  categories: Category[]
+  launches: Launch[]
+  ranking: { teamId: string; teamName: string; category: string; bestDistance: number; position: number }[]
+}
 
 // Funções para manipular equipes
 export function getTeams(): Team[] {
@@ -150,4 +164,69 @@ export function getCategoryRanking(categoryId: string): { team: Team; bestDistan
   }))
 
   return ranking.sort((a, b) => b.bestDistance - a.bestDistance)
+}
+
+// Funções para histórico de competições
+export function getCompetitionHistory(): CompetitionHistory[] {
+  if (typeof window === "undefined") return []
+  const history = localStorage.getItem(COMPETITION_HISTORY_KEY)
+  return history ? JSON.parse(history) : []
+}
+
+export function archiveCurrentCompetition(name: string, year: number): CompetitionHistory | null {
+  if (typeof window === "undefined") return null
+  
+  const teams = getTeams()
+  const categories = getCategories()
+  const launches = getLaunches()
+  
+  if (teams.length === 0) return null
+  
+  // Gerar ranking com posições
+  const generalRanking = getGeneralRanking()
+  const ranking = generalRanking.map((item, index) => ({
+    teamId: item.team.id,
+    teamName: item.team.name,
+    category: item.team.category,
+    bestDistance: item.bestDistance,
+    position: index + 1
+  }))
+  
+  const archive: CompetitionHistory = {
+    id: crypto.randomUUID(),
+    name,
+    year,
+    date: new Date().toISOString(),
+    archivedAt: Date.now(),
+    teams,
+    categories,
+    launches,
+    ranking
+  }
+  
+  // Salvar no histórico
+  const history = getCompetitionHistory()
+  history.unshift(archive)
+  localStorage.setItem(COMPETITION_HISTORY_KEY, JSON.stringify(history))
+  
+  return archive
+}
+
+export function clearCurrentCompetition(): void {
+  if (typeof window === "undefined") return
+  localStorage.removeItem(TEAMS_KEY)
+  localStorage.removeItem(CATEGORIES_KEY)
+  localStorage.removeItem(LAUNCHES_KEY)
+}
+
+export function deleteCompetitionFromHistory(id: string): void {
+  if (typeof window === "undefined") return
+  const history = getCompetitionHistory()
+  const filteredHistory = history.filter((comp) => comp.id !== id)
+  localStorage.setItem(COMPETITION_HISTORY_KEY, JSON.stringify(filteredHistory))
+}
+
+export function getCompetitionById(id: string): CompetitionHistory | null {
+  const history = getCompetitionHistory()
+  return history.find((comp) => comp.id === id) || null
 }
