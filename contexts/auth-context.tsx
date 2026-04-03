@@ -6,10 +6,15 @@ interface AuthContextType {
   isAdmin: boolean
   isLoading: boolean
   login: (username: string, password: string) => Promise<{ success: boolean; message: string }>
-  logout: () => Promise<void>
+  logout: () => void
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
+
+// Credenciais do administrador
+const ADMIN_USER = "admin"
+const ADMIN_PASSWORD = "cxfog2026"
+const AUTH_KEY = "cxfog_admin_auth"
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false)
@@ -19,15 +24,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     checkAuth()
   }, [])
 
-  const checkAuth = async () => {
+  const checkAuth = () => {
     try {
-      const response = await fetch("/api/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "check" }),
-      })
-      const data = await response.json()
-      setIsAdmin(data.authenticated)
+      if (typeof window !== "undefined") {
+        const authData = localStorage.getItem(AUTH_KEY)
+        if (authData) {
+          const { authenticated, expiresAt } = JSON.parse(authData)
+          if (authenticated && expiresAt > Date.now()) {
+            setIsAdmin(true)
+          } else {
+            localStorage.removeItem(AUTH_KEY)
+            setIsAdmin(false)
+          }
+        }
+      }
     } catch (error) {
       setIsAdmin(false)
     } finally {
@@ -35,37 +45,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const login = async (username: string, password: string) => {
-    try {
-      const response = await fetch("/api/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "login", username, password }),
-      })
-      const data = await response.json()
-      
-      if (data.success) {
-        setIsAdmin(true)
+  const login = async (username: string, password: string): Promise<{ success: boolean; message: string }> => {
+    if (username === ADMIN_USER && password === ADMIN_PASSWORD) {
+      const authData = {
+        authenticated: true,
+        expiresAt: Date.now() + 24 * 60 * 60 * 1000 // 24 horas
       }
-      
-      return { success: data.success, message: data.message }
-    } catch (error) {
-      return { success: false, message: "Erro ao conectar com o servidor" }
+      localStorage.setItem(AUTH_KEY, JSON.stringify(authData))
+      setIsAdmin(true)
+      return { success: true, message: "Login realizado com sucesso!" }
     }
+    return { success: false, message: "Usuario ou senha incorretos" }
   }
 
-  const logout = async () => {
-    try {
-      await fetch("/api/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "logout" }),
-      })
-    } catch (error) {
-      console.error("Erro ao fazer logout:", error)
-    } finally {
-      setIsAdmin(false)
-    }
+  const logout = () => {
+    localStorage.removeItem(AUTH_KEY)
+    setIsAdmin(false)
   }
 
   return (

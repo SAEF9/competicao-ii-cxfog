@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/contexts/auth-context"
 import { Button } from "@/components/ui/button"
@@ -15,14 +15,14 @@ export default function LoginPage() {
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
-  const { login, isAdmin } = useAuth()
+  const { login, isAdmin, isLoading } = useAuth()
   const router = useRouter()
 
-  // Se ja esta logado, redirecionar
-  if (isAdmin) {
-    router.push("/")
-    return null
-  }
+  useEffect(() => {
+    if (!isLoading && isAdmin) {
+      router.push("/")
+    }
+  }, [isAdmin, isLoading, router])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -38,6 +38,18 @@ export default function LoginPage() {
     }
     
     setLoading(false)
+  }
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sesi-blue to-sesi-darkBlue">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white"></div>
+      </div>
+    )
+  }
+
+  if (isAdmin) {
+    return null
   }
 
   return (
@@ -65,7 +77,7 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
               <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
-                <AlertCircle className="h-4 w-4" />
+                <AlertCircle className="h-4 w-4 flex-shrink-0" />
                 {error}
               </div>
             )}
